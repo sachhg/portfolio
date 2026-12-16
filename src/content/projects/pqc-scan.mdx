@@ -30,7 +30,7 @@ in build logs. It also writes a CycloneDX CBOM for the cryptographic bill of
 materials.
 
 ```bash
-pip install git+https://github.com/sachhg/pqc-scan@v0.2.1
+pip install pqc-scan
 
 # Fail the build when a non-quantum-safe primitive is introduced.
 pqc-scan scan ./src -o sarif -f results.sarif --fail-on high
@@ -40,7 +40,7 @@ Adding it to a workflow is one step. The Action uploads the SARIF itself:
 
 ```yaml
 - name: Scan for quantum-vulnerable cryptography
-  uses: sachhg/pqc-scan@v0.2.1
+  uses: sachhg/pqc-scan@v0.2.2
   with:
     fail-on: high
 ```
