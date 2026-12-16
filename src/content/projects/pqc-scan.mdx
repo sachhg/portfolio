@@ -4,7 +4,7 @@ year: 2026
 stack: ['Python', 'tree-sitter', 'SARIF', 'CycloneDX', 'GitHub Actions']
 repo: 'https://github.com/sachhg/pqc-scan'
 summary: 'Catches quantum-vulnerable crypto in CI'
-description: 'A CLI tool and GitHub Action that finds RSA, ECDSA, and Diffie-Hellman usage across a codebase with tree-sitter AST analysis, emitting SARIF 2.1.0 and a CycloneDX CBOM.'
+description: 'A CLI tool and GitHub Action that finds RSA, ECDSA, Diffie-Hellman and other quantum-vulnerable cryptography in code, dependencies, keys, and certificates with tree-sitter AST analysis, emitting SARIF 2.1.0 and a CycloneDX CBOM.'
 status: active
 tag: Python
 featured: true
@@ -12,34 +12,35 @@ order: 1
 ---
 
 `pqc-scan` finds quantum-vulnerable cryptography in a codebase. It runs as a CLI
-tool or a GitHub Action, looks for RSA, ECDSA, and Diffie-Hellman usage, and
-reports the call sites along with the dependencies that pull them in. Point it
-at CI and it fails the build when someone introduces a new one.
+tool or a GitHub Action, looks for RSA, ECDSA, Diffie-Hellman, and the rest of
+the public-key crypto Shor's algorithm breaks, and reports the call sites along
+with the dependencies that pull them in. It also reads the keys and certificates
+checked into the repo. Point it at CI and it fails the build when someone
+introduces a new one.
 
 It parses instead of grepping. Tree-sitter grammars cover Python, JavaScript,
-Java, and Go, and the scanner tracks where an import actually came from and how
-the function was called. That distinction is most of the work: a bare
-`generate_private_key` only counts if it resolves to `cryptography.hazmat` and
-was called with an RSA backend. Matching on the string alone gives you noise.
+Java, Go, and Rust, and the scanner tracks where an import actually came from
+and how the function was called. That distinction is most of the work:
+`rsa.generate_private_key` is RSA key generation, `ec.generate_private_key` is
+ECDSA, and in Rust a call only counts if a `use` declaration ties it back to a
+known crate. Matching on the string alone gives you noise.
 
 Output is SARIF 2.1.0, so findings show up in GitHub code scanning rather than
 in build logs. It also writes a CycloneDX CBOM for the cryptographic bill of
-materials. Published on PyPI.
+materials.
 
 ```bash
-pip install pqc-scan
+pip install git+https://github.com/sachhg/pqc-scan@v0.2.1
 
 # Fail the build when a non-quantum-safe primitive is introduced.
-pqc-scan ./src --format sarif --out results.sarif --fail-on high
+pqc-scan scan ./src -o sarif -f results.sarif --fail-on high
 ```
 
-Adding it to a workflow takes two steps:
+Adding it to a workflow is one step. The Action uploads the SARIF itself:
 
 ```yaml
 - name: Scan for quantum-vulnerable cryptography
-  run: pqc-scan . --format sarif --out results.sarif --fail-on high
-
-- uses: github/codeql-action/upload-sarif@v3
+  uses: sachhg/pqc-scan@v0.2.1
   with:
-    sarif_file: results.sarif
+    fail-on: high
 ```
