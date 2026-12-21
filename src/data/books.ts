@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro'
-import flow from '../assets/books/flow.jpg'
+import dune from '../assets/books/dune.jpg'
 import alchemist from '../assets/books/the-alchemist.jpg'
 import habits from '../assets/books/atomic-habits.jpg'
 import thinking from '../assets/books/the-art-of-thinking-clearly.jpg'
@@ -103,7 +103,7 @@ export const completedSeries: BookSeries[] = [
 ]
 
 export const currentlyReading: Book[] = [
-  { title: 'Flow', author: 'Mihaly Csikszentmihalyi', cover: flow },
+  { title: 'Dune', author: 'Frank Herbert', cover: dune },
 ]
 
 export const completedBooks: Book[] = [

@@ -17,4 +17,5 @@ export const nav = [
   { href: '/projects', label: 'Projects' },
   { href: '/blog', label: 'Blog' },
   { href: '/open-source', label: 'Open source' },
+  { href: '/bookshelf', label: 'Bookshelf' },
 ] as const
